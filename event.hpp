@@ -6,6 +6,7 @@ namespace qs
 {
   enum class EventType
   {
+    SimulationStart,
     DeviceRelease,
     BidSubmission,
     SimulationEnd
@@ -15,10 +16,8 @@ namespace qs
   {
     EventType eventType_;
     size_t eventTime_;
-
     size_t machineId_;
-
-    size_t sequence_;
+    size_t sequenceNum_;
   };
 }
 
