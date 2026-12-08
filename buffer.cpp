@@ -32,29 +32,38 @@ bool qs::Buffer::full() const
   return true;
 }
 
-void qs::Buffer::insert(Bid & bid)
+std::optional< qs::Bid > qs::Buffer::insert(Bid & bid)
 {
-  if (full())
+  for (auto it = body_.begin(); it != body_.end(); ++it)
   {
-    qs::BuffIter rejBid = findLowestPriority();
-    rejBid->value().rejectionTime_ = bid.generatrionTime_;
-    *rejBid = bid;
-    return;
-  }
-
-  for (qs::BuffIter it = body_.begin(); it != body_.end(); ++it)
-  {
-    if (it->has_value() == false)
+    if (!it->has_value())
     {
-      *it = bid;
-      break;
+      *it = std::move(bid);
+      return std::nullopt;
     }
   }
+  auto it = findLowestPriority();
+
+  Bid rejectedBid = std::move(it->value());
+  rejectedBid.rejectionTime_ = bid.generatrionTime_;
+
+  *it = std::move(bid);
+
+  return rejectedBid;
 }
 
 std::optional< qs::Bid > qs::Buffer::remove(BuffIter it)
 {
+    if (it == body_.end() || !it->has_value())
+    {
+        return std::nullopt;
+    }
 
+    Bid result = std::move(it->value());
+
+    it->reset();
+
+    return result;
 }
 
 qs::BuffIter qs::Buffer::findLowestPriority()
@@ -65,40 +74,105 @@ qs::BuffIter qs::Buffer::findLowestPriority()
 
   for (auto it = body_.begin(); it != body_.end(); ++it)
   {
+    if (!it->has_value())
+    {
+      continue;
+    }
+
     if (it->value().sourceId_ < srcId)
     {
       srcId = it->value().sourceId_;
       timeGen = it->value().generatrionTime_;
       result = it;
     }
-    else if (it->value().sourceId_ == srcId)
+    else if (it->value().sourceId_ == srcId && it->value().generatrionTime_ > timeGen)
     {
-      if (it->value().generatrionTime_ > timeGen)
-      {
-        timeGen = it->value().generatrionTime_;
-        result = it;
-      }
+      timeGen = it->value().generatrionTime_;
+      result = it;
     }
+
   }
 
   return result;
 }
 
-std::optional< qs::Bid > qs::Buffer::getPriorityBid()
+std::optional< qs::BidPackage > qs::Buffer::findHighestPriorityPackage() const
 {
-  
+  size_t highestPrioritySource = std::numeric_limits<size_t>::max();
+  size_t maxSourceNumber = 0;
+
+  bool found = false;
+
+  for (const auto& bid : body_)
+  {
+    if (!bid.has_value())
+    {
+      continue;
+    }
+
+    if (!found || bid->sourceId_ < highestPrioritySource)
+    {
+      highestPrioritySource = bid->sourceId_;
+      maxSourceNumber = bid->sourceNumber_;
+      found = true;
+    }
+    else if (bid->sourceId_ == highestPrioritySource)
+    {
+      maxSourceNumber = std::max(maxSourceNumber, bid->sourceNumber_);
+    }
+  }
+
+  if (!found)
+  {
+    return std::nullopt;
+  }
+
+  return BidPackage{ highestPrioritySource, maxSourceNumber };
 }
 
-size_t qs::Buffer::getPackageSize(size_t id)
+std::optional< qs::Bid > qs::Buffer::removeFromPackage(const BidPackage & package)
 {
-  size_t result = 0; 
-  for (qs::BuffIter it = body_.begin(); it != body_.end(); ++it)
+  BuffIter selected = body_.end();
+
+  for (auto it = body_.begin(); it != body_.end(); ++it)
   {
-    if (it->value().sourceId_ == id)
+    if (!it->has_value())
+    {
+      continue;
+    }
+
+    const Bid & bid = it->value();
+
+    if (bid.sourceId_ != package.sourceId_ || bid.sourceNumber_ > package.maxSourceNumber_)
+    {
+      continue;
+    }
+
+    if (selected == body_.end() || bid.sourceNumber_ < selected->value().sourceNumber_)
+    {
+      selected = it;
+    }
+}
+
+  return remove(selected);
+}
+
+size_t qs::Buffer::getPackageSize(const BidPackage & package) const
+{
+  size_t result = 0;
+
+  for (const auto& bid : body_)
+  {
+    if (bid.has_value() && bid->sourceId_ == package.sourceId_ && bid->sourceNumber_ <= package.maxSourceNumber_)
     {
       ++result;
     }
   }
 
   return result;
+}
+
+bool qs::Buffer::containsPackage(const BidPackage & package) const
+{
+    return getPackageSize(package) != 0;
 }

@@ -9,24 +9,40 @@ namespace qs
   using BuffIter = std::vector< std::optional< Bid > >::iterator;
   using CBuffIter = std::vector< std::optional< Bid > >::const_iterator;
 
+  struct BidPackage
+  {
+    size_t sourceId_;
+    size_t maxSourceNumber_;
+  };
+
   class Buffer
   {
   public:
-    Buffer(size_t size);
+    explicit Buffer(size_t size);
 
     bool empty() const;
     bool full() const;
-    BuffIter findLowestPriority();
 
-    void insert(Bid & bid);
+    std::optional< Bid > insert(Bid & bid);
 
     std::optional< Bid > remove(BuffIter it);
-    std::optional< Bid > getPriorityBid();
 
-    size_t getPackageSize(size_t id);
+    BuffIter findLowestPriority();
+
+    std::optional< BidPackage > findHighestPriorityPackage() const;
+
+    std::optional< Bid > removeFromPackage(const BidPackage& package);
+
+    size_t getPackageSize(const BidPackage& package) const;
+
+    bool containsPackage(const BidPackage& package) const;
+
+    size_t size() const;
+
   private:
     std::vector< std::optional< Bid > > body_;
   };
 }
+
 
 #endif
