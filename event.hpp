@@ -7,15 +7,19 @@ namespace qs
   enum class EventType
   {
     DeviceRelease,
-    BidSubmission
+    BidSubmission,
+    SimulationEnd
   };
 
   struct Event
   {
-    size_t eventTime;
-    EventType eventType;
-  };
+    EventType eventType_;
+    size_t eventTime_;
 
+    size_t machineId_;
+
+    size_t sequence_;
+  };
 }
 
 #endif

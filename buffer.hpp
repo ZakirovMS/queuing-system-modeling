@@ -11,8 +11,14 @@ namespace qs
   public:
     Buffer(size_t size);
   private:
-    std::vector< Bid > body;
+    std::vector< Bid > body_;
+    size_t bidRejected_;
   };
 }
+
+qs::Buffer::Buffer(size_t size):
+  body_(size),
+  bidRejected_(0)
+{}
 
 #endif

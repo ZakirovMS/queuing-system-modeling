@@ -14,7 +14,7 @@ namespace qs
   class QueuingSystem
   {
   public:
-    QueuingSystem(size_t srcNum, size_t buffSize, size_t deviceNum);
+    QueuingSystem(size_t srcNum, size_t buffSize, size_t deviceNum, K stcDistLaw, M dvcDistLaw);
   private:
     std::list< Event > eventsList;
 
@@ -23,6 +23,10 @@ namespace qs
 
     Buffer buff;
   };
+
+  template< class K, class M >
+  QueuingSystem< K, M >::QueuingSystem(size_t srcNum, size_t buffSize, size_t deviceNum, K stcDistLaw, M dvcDistLaw)
+  {}
 }
 
 #endif
