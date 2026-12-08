@@ -1,5 +1,6 @@
 #ifndef DEVICE_HPP
 #define DEVICE_HPP
+#include "bid.hpp"
 
 namespace qs
 {
@@ -11,6 +12,8 @@ namespace qs
   private:
     size_t id_;
     M distLaw_;
+
+    std::optional< Bid > currentBid_;
   };
 }
 

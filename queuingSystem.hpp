@@ -27,18 +27,16 @@ namespace qs
   template< class K, class M >
   QueuingSystem< K, M >::QueuingSystem(size_t srcNum, size_t buffSize, size_t deviceNum, K srcDistLaw, M dvcDistLaw):
     eventsList_(),
-    sourceList(srcNum),
-    deviceList_(deviceNum),
-    buff_()
+    buff_(buffSize)
   {
     for (size_t i = 0; i < srcNum; ++i)
     {
-      sourceList[i](i + 1, srcDistLaw);
+      sourceList.emplace_back(i + 1, srcDistLaw);
     }
 
     for (size_t i = 0; i < deviceNum; ++i)
     {
-      sourceList[i](i + 1, dvcDistLaw);
+      deviceList_.emplace_back(i + 1, dvcDistLaw);
     }
 
     eventsList_.push_back({SimulationStart, 0, 0, 0});

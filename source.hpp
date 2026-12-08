@@ -1,5 +1,6 @@
 #ifndef SOURCE_HPP
 #define SOURCE_HPP
+#include <cstddef>
 
 namespace qs
 {

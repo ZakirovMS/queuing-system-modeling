@@ -1,6 +1,7 @@
 #ifndef BID_HPP
 #define BID_HPP
 #include <optional>
+#include <cstddef>
 
 namespace qs
 {
@@ -9,11 +10,11 @@ namespace qs
     size_t sourceId_;
     size_t sourceNumber_;
 
-    size_t arrivalTime_;
+    size_t generatrionTime_;
 
-    std::optional< size_t > serviceStartTime_;
-    std::optional< size_t > serviceDuration_;
-    std::optional< size_t > serviceEndTime_;
+    std::optional< size_t > startHandlingTime_;
+    std::optional< size_t > endHandlingTime_;
+    std::optional< size_t > rejectionTime_;
   };
 }
 
