@@ -1,48 +1,57 @@
 #ifndef BUFFER_HPP
 #define BUFFER_HPP
+
 #include <cstddef>
 #include <vector>
+#include <optional>
+
 #include "bid.hpp"
 
 namespace qs
 {
-  using BuffIter = std::vector< std::optional< Bid > >::iterator;
-  using CBuffIter = std::vector< std::optional< Bid > >::const_iterator;
+    using BuffIter = std::vector<std::optional<Bid>>::iterator;
 
-  struct BidPackage
-  {
-    size_t sourceId_;
-    size_t maxSourceNumber_;
-  };
+    using CBuffIter = std::vector<std::optional<Bid>>::const_iterator;
 
-  class Buffer
-  {
-  public:
-    explicit Buffer(size_t size);
 
-    bool empty() const;
-    bool full() const;
+    struct BidPackage
+    {
+        size_t sourceId_;
+        size_t maxSourceNumber_;
+    };
 
-    std::optional< Bid > insert(Bid & bid);
 
-    std::optional< Bid > remove(BuffIter it);
+    class Buffer
+    {
+    public:
 
-    BuffIter findLowestPriority();
+        explicit Buffer(size_t size);
 
-    std::optional< BidPackage > findHighestPriorityPackage() const;
+        bool empty() const;
+        bool full() const;
 
-    std::optional< Bid > removeFromPackage(const BidPackage& package);
+        size_t size() const noexcept;
 
-    size_t getPackageSize(const BidPackage& package) const;
+        std::optional<Bid> insert(Bid& bid);
 
-    bool containsPackage(const BidPackage& package) const;
+        std::optional<Bid> remove(BuffIter it);
 
-    size_t size() const;
+        BuffIter findLowestPriority();
 
-  private:
-    std::vector< std::optional< Bid > > body_;
-  };
+        std::optional<BidPackage> findHighestPriorityPackage() const;
+
+        std::optional<Bid> removeFromPackage(const BidPackage& package);
+
+        size_t getPackageSize(const BidPackage& package) const;
+
+        bool containsPackage(const BidPackage& package) const;
+
+        const std::vector<std::optional<Bid>>& getBody() const noexcept;
+
+
+    private:
+        std::vector<std::optional<Bid>> body_;
+    };
 }
-
 
 #endif
